@@ -1,5 +1,6 @@
 credentials.txt
 .terraform/
+.terraform.lock.hcl
 *.tfstate
 *.tfstate.*
 *.tfvars
