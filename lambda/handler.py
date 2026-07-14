@@ -1,10 +1,10 @@
 """
-rate_lookup: fetches live currency exchange rates and records them in
-DynamoDB. Invoked by API Gateway (HTTP API) on GET /rates.
+Fetches live currency exchange rates and records them in DynamoDB.
+Invoked by API Gateway (HTTP API) on GET /rates.
 
 Design notes:
 - API key never touches source or environment variables in plaintext;
-  it is read from Secrets Manager on each cold start / invocation.
+  it is read from Secrets Manager on each invocation.
 - Table schema matches the existing single-partition-key table (id only):
   each stored item gets a synthetic id of "<base>_<quote>_<epoch>" so a
   new item is written per lookup rather than overwriting history.
@@ -19,7 +19,7 @@ from decimal import Decimal
 import boto3
 
 TABLE_NAME = os.environ["TABLE_NAME"]
-SECRET_ID = os.environ["API_KEY_SECRET_ID"]
+SECRET_NAME = os.environ["SECRET_NAME"]
 BASE_CCY = os.environ.get("BASE_CURRENCY", "USD")
 TRACKED_CCYS = os.environ.get("TRACKED_CURRENCIES", "EUR,GBP,JPY").split(",")
 
@@ -29,7 +29,7 @@ _table = _dynamodb.Table(TABLE_NAME)
 
 
 def _load_api_key():
-    secret = _secrets.get_secret_value(SecretId=SECRET_ID)
+    secret = _secrets.get_secret_value(SecretId=SECRET_NAME)
     payload = json.loads(secret["SecretString"])
     key = payload.get("exchangerate_api_key")
     if not key:
@@ -67,7 +67,7 @@ def _record(rates):
     return written
 
 
-def handler(event, context):
+def lambda_handler(event, context):
     try:
         api_key = _load_api_key()
         rates = _call_rate_api(api_key)
@@ -78,7 +78,7 @@ def handler(event, context):
             "body": json.dumps({"base": BASE_CCY, "recorded": recorded}),
         }
     except Exception as exc:
-        print(f"rate_lookup failed: {type(exc).__name__}: {exc}")
+        print(f"rate lookup failed: {type(exc).__name__}: {exc}")
         return {
             "statusCode": 502,
             "headers": {"Content-Type": "application/json"},

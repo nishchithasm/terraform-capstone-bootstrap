@@ -1,9 +1,9 @@
 credentials.txt
-*.tfvars
-terraform.tfstate
-terraform.tfstate.backup
 .terraform/
-.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.zip
 __pycache__/
 *.pyc
-lambda/*.zip
+crash.log
