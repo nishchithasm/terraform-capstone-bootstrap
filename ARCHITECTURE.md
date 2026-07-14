@@ -4,14 +4,12 @@
 
 Single-resource serverless data layer, provisioned via Terraform (AWS provider `~>5.0`) in `us-east-1`:
 
-```
-Client / app code --(AWS SDK)--> Amazon DynamoDB
-                                  table: LearnerLab-OnDemand-Table
-                                  billing: PAY_PER_REQUEST (on-demand)
-                                  key:     id (String, partition key only)
+```mermaid
+flowchart LR
+    Client["Client / app code<br/>(AWS SDK)"] -->|"GetItem / PutItem<br/>on 'id'"| Table[("Amazon DynamoDB<br/>LearnerLab-OnDemand-Table<br/>PAY_PER_REQUEST")]
 ```
 
-No compute or API layer is defined yet — the current infra is the data tier only (one DynamoDB table, no GSIs/LSIs, no PITR, no CMK, default encryption).
+No compute or API layer is defined yet — the current infra is the data tier only: one DynamoDB table, partition key `id` (String), no GSIs/LSIs, no PITR, no CMK (default AWS-owned encryption). This is intentionally scoped small; see decisions and findings below for what was chosen and what's deferred.
 
 ## Three Decisions
 
